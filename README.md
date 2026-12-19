@@ -75,7 +75,7 @@ All your data is stored locally in your browser's localStorage:
 - **No account needed**: Everything stays on your device
 - **Works offline**: Once loaded, no internet required
 
-## Tips for Your Family (2 Adults + 6yo + 3yo)
+## Tips for Your Family
 
 ### Recipe Tagging Strategy
 - Mark all "Kid-Friendly" recipes - these are your go-to meals
