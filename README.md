@@ -6,7 +6,8 @@
 > A simple, offline-capable meal planning and grocery shopping tool designed for families. Plan your week's meals, auto-generate organized shopping lists, and build a recipe collection—all in one place.
 
 ![Demo](https://via.placeholder.com/800x450/4a90d9/ffffff?text=Family+Meal+Planner+Dashboard)
-*Plan meals for the week with visual repetition warnings*
+
+> *Plan meals for the week with visual repetition warnings*
 
 ---
 
