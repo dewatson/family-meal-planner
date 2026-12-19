@@ -258,4 +258,10 @@ You now have:
 
 **Total development time saved**: ~20+ hours of backend work already done!
 
+---
+
+## 🤖 AI-Assisted Development Note
+
+This project was developed collaboratively with **Qwen3.5** running locally via LM Studio Bionic. The backend prototype, improved documentation, deployment guides, and integration plans were created through AI-assisted development.
+
 Ready to deploy? Start with GitHub Pages, then build your home server when you're ready! 🚀
