@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Meal Planner</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --primary: #4a90d9;
+            --secondary: #50c878;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), #357abd);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        header h1 { font-size: 1.8rem; margin-bottom: 5px; }
+        header p { opacity: 0.9; font-size: 0.95rem; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .tab-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .tab-btn.active { background: var(--primary); color: white; }
+        
+        .section { display: none; }
+        .section.active { display: block; }
+        
+        /* Recipe Cards */
+        .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+        
+        .recipe-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        
+        .recipe-card h3 { color: var(--primary); margin-bottom: 10px; font-size: 1.1rem; }
+        .recipe-meta { display: flex; gap: 15px; font-size: 0.85rem; color: #666; margin-bottom: 10px; }
+        .recipe-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+        
+        .tag {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            background: #e8f4fd;
+            color: var(--primary);
+        }
+        
+        .tag.kid-friendly { background: #d5f5e3; color: var(--secondary); }
+        .tag.quick { background: #fef3cd; color: var(--warning); }
+        
+        /* Calendar */
+        .calendar-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        
+        .week-nav { display: flex; align-items: center; gap: 15px; }
+        .week-nav button { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--primary); }
+        
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+        
+        .day-cell {
+            background: white;
+            border-radius: 8px;
+            min-height: 150px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .day-header { font-weight: 600; margin-bottom: 8px; color: var(--dark); text-align: center; }
+        .day-number { font-size: 1.2rem; opacity: 0.7; }
+        .today .day-header { background: var(--primary); color: white; border-radius: 4px; padding: 2px 8px; display: inline-block; }
+        
+        .meal-slot { margin-bottom: 5px; font-size: 0.8rem; padding: 4px 6px; background: #f0f7ff; border-radius: 4px; cursor: pointer; }
+        .meal-slot:hover { background: #e0efff; }
+        
+        /* Shopping List */
+        .shopping-list-container { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        
+        .section-header { 
+            background: var(--secondary); 
+            color: white; 
+            padding: 10px 15px; 
+            border-radius: 6px; 
+            margin: 15px 0 10px 0;
+            font-weight: 600;
+        }
+        
+        .shopping-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .shopping-item input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; }
+        .shopping-item.checked span { text-decoration: line-through; opacity: 0.5; }
+        .quantity-badge { 
+            background: var(--primary); 
+            color: white; 
+            padding: 2px 8px; 
+            border-radius: 10px; 
+            font-size: 0.75rem;
+            margin-left: auto;
+        }
+        
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; color: var(--dark); }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #3a7bc8; transform: translateY(-1px); }
+        
+        .btn-success { background: var(--secondary); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        
+        .btn-secondary { background: #6c757d; color: white; }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.active { display: flex; }
+        
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        
+        .modal h2 { margin-bottom: 20px; color: var(--primary); }
+        
+        /* Ingredient Input */
+        .ingredient-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .ingredient-row input { flex: 1; }
+        
+        /* Stats */
+        .stats-bar { 
+            background: white; 
+            padding: 15px 20px; 
+            border-radius: 8px; 
+            margin-bottom: 20px;
+            display: flex; 
+            gap: 30px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .stat { text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+        .stat-label { font-size: 0.85rem; color: #666; }
+        
+        /* Repetition Warning */
+        .repetition-warning { 
+            background: #fff3cd; 
+            border-left: 4px solid var(--warning); 
+            padding: 10px 15px; 
+            margin-bottom: 15px; 
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        /* Mobile */
+        @media (max-width: 768px) {
+            .calendar-grid { grid-template-columns: repeat(1, 1fr); }
+            .day-cell { min-height: 200px; }
+            .container { padding: 10px; }
+            header h1 { font-size: 1.4rem; }
+            .tabs { flex-direction: column; }
+            .tab-btn { width: 100%; text-align: center; }
+        }
+        
+        /* File Upload */
+        .file-drop-zone {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .file-drop-zone:hover { border-color: var(--primary); background: #f8fdff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍽️ Family Meal Planner</h1>
+            <p>Plan weekly meals, generate shopping lists, and keep dinner simple</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="calendar">📅 Calendar</button>
+            <button class="tab-btn" data-tab="recipes">📖 Recipes</button>
+            <button class="tab-btn" data-tab="pantry">🏠 Pantry</button>
+            <button class="tab-btn" style="background: var(--primary); color: white;" data-tab="shopping">🛒 Shopping List</button>
+        </div>
+        
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value" id="mealCount">0</div>
+                <div class="stat-label">Meals Planned</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="recipeCount">0</div>
+                <div class="stat-label">Recipes Saved</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="uniqueMeals">0</div>
+                <div class="stat-label">Unique Meals</div>
+            </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <section class="section active" id="calendar">
+            <div class="calendar-controls">
+                <div class="week-nav">
+                    <button onclick="changeWeek(-1)">←</button>
+                    <span id="currentWeekDisplay"></span>
+                    <button onclick="changeWeek(1)">→</button>
+                </div>
+                <button class="btn btn-primary" onclick="showAddMealModal()">+ Add Meal</button>
+            </div>
+            
+            <div id="repetitionWarning" class="repetition-warning" style="display: none;"></div>
+            
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </section>
+
+        <!-- Recipes Section -->
+        <section class="section" id="recipes">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>Your Recipe Collection</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="loadSampleRecipes()">📦 Load Sample Recipes</button>
+                    <button class="btn btn-success" onclick="showImportRecipeModal()">📥 Import Recipe</button>
+                    <button class="btn btn-primary" onclick="showAddRecipeModal()">+ Add Recipe</button>
+                </div>
+            </div>
+            
+            <!-- Filter Bar -->
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;">
+                <input type="text" id="recipeSearch" placeholder="🔍 Search recipes..." 
+                       onkeyup="filterRecipes()" style="padding: 8px 12px; width: 250px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                <select id="recipeFilterCuisine" onchange="filterRecipes()" style="padding: 8px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                    <option value="">All Cuisines</option>
+                    <option value="Italian">Italian</option>
+                    <option value="Mexican">Mexican</option>
+                    <option value="Asian">Asian</option>
+                    <option value="American">American</option>
+                    <option value="Mediterranean">Mediterranean</option>
+                </select>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="checkbox" id="filterKidFriendly" onchange="filterRecipes()"> 👶 Kid-Friendly
+                </label>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                    <input type="checkbox" id="filterQuickMeal" onchange="filterRecipes()"> ⚡ Quick (<30 min)
+                </label>
+                <button class="btn btn-secondary" onclick="clearFilters()" style="padding: 8px 12px;">Clear Filters</button>
+            </div>
+            
+
+            
+            <div class="recipe-grid" id="recipeGrid"></div>
+        </section>
+
+        <!-- Pantry Section -->
+        <section class="section" id="pantry">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>🏠 My Pantry Staples</h2>
+                <button class="btn btn-primary" onclick="showAddPantryItemModal()">+ Add Staple</button>
+            </div>
+            
+            <p style="color: #666; margin-bottom: 20px;">Items you always have at home won't appear on your shopping list.</p>
+            
+            <div class="recipe-grid" id="pantryGrid"></div>
+        </section>
+
+        <!-- Shopping List Section -->
+        <section class="section" id="shopping">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h2>Shopping List</h2>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="clearCheckedItems()">Clear Checked</button>
+                    <button class="btn btn-success" onclick="copyShoppingList()">📋 Copy Text</button>
+                    <button class="btn btn-primary" onclick="generateShoppingList()">Generate from Meals</button>
+                </div>
+            </div>
+            
+            <div id="shoppingListContainer" class="shopping-list-container">
+                <p style="color: #666; text-align: center; padding: 40px;">No shopping list generated yet. Click "Generate from Meals" to create your list!</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Add Recipe Modal -->
+    <div class="modal-overlay" id="addRecipeModal">
+        <div class="modal">
+            <h2>Add New Recipe</h2>
+            <form onsubmit="saveRecipe(event)">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" name="name" required placeholder="e.g., Spaghetti Bolognese">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Cuisine Type</label>
+                        <select name="cuisine">
+                            <option value="">Select...</option>
+                            <option value="Italian">Italian</option>
+                            <option value="Mexican">Mexican</option>
+                            <option value="Asian">Asian</option>
+                            <option value="American">American</option>
+                            <option value="Mediterranean">Mediterranean</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Prep Time (minutes)</label>
+                        <input type="number" name="prepTime" placeholder="e.g., 30">
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="kidFriendly"> Kid-Friendly
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="quickMeal"> Quick Meal (<30 min)
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>Ingredients</label>
+                    <div id="ingredientsList"></div>
+                    <button type="button" class="btn btn-secondary" onclick="addIngredientRow()" style="margin-top: 10px;">+ Add Ingredient</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Instructions (optional)</label>
+                    <textarea name="instructions" rows="4" placeholder="Step-by-step instructions..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">Save Recipe</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addRecipeModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Meal Modal -->
+    <div class="modal-overlay" id="addMealModal">
+        <div class="modal">
+            <h2>Add Meal to Calendar</h2>
+            <form onsubmit="saveMeal(event)">
+                <div class="form-group">
+                    <label>Date *</label>
+                    <input type="date" name="date" required id="mealDateInput">
+                </div>
+                
+                <div class="form-group">
+                    <label>Recipe *</label>
+                    <select name="recipeId" required id="recipeSelect"></select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Serving Size</label>
+                    <input type="number" name="servings" value="4" min="1" placeholder="Number of servings">
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">Add Meal</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addMealModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Recipe Modal -->
+    <div class="modal-overlay" id="importRecipeModal">
+        <div class="modal">
+            <h2>📥 Import Recipe</h2>
+            
+            <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                <button type="button" class="btn btn-primary active-tab" onclick="switchImportTab('text')" id="importTextTab">Paste Text</button>
+                <button type="button" class="btn btn-secondary" onclick="switchImportTab('image')" id="importImageTab">📷 Photo (OCR)</button>
+            </div>
+            
+            <!-- Paste Text Tab -->
+            <div id="importTextContent">
+                <p style="color: #666; margin-bottom: 15px;">Paste recipe text from a website or document. We'll extract the ingredients automatically!</p>
+                <textarea id="recipeTextInput" rows="8" placeholder="Paste your recipe here...&#10;&#10;Example:&#10;Spaghetti Bolognese&#10;- 1 lb ground beef&#10;- 1 lb spaghetti&#10;- 2 cans crushed tomatoes&#10;- 1 onion, diced&#10;- Salt and pepper to taste"></textarea>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="button" class="btn btn-primary" onclick="parseAndImportRecipe()">Extract & Save</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('importRecipeModal')">Cancel</button>
+                </div>
+            </div>
+            
+            <!-- Image OCR Tab -->
+            <div id="importImageContent" style="display: none;">
+                <div class="file-drop-zone" onclick="document.getElementById('recipeImageInput').click()">
+                    <p style="font-size: 1.2rem;">📷 Click to upload a photo</p>
+                    <p style="color: #666; font-size: 0.9rem;">or drag and drop an image here</p>
+                    <input type="file" id="recipeImageInput" accept="image/*" style="display: none;" onchange="processRecipeImage(this)">
+                </div>
+                <div id="ocrResult" style="margin-top: 15px;"></div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('importRecipeModal')">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Pantry Item Modal -->
+    <div class="modal-overlay" id="addPantryItemModal">
+        <div class="modal">
+            <h2>🏠 Add Pantry Staple</h2>
+            <form onsubmit="savePantryItem(event)">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" name="name" required placeholder="e.g., Salt, Olive Oil, Garlic Powder">
+                </div>
+                
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category">
+                        <option value="Spices">Spices & Seasonings</option>
+                        <option value="Oils">Oils & Vinegars</option>
+                        <option value="Canned">Canned Goods</option>
+                        <option value="Grains">Grains & Pasta</option>
+                        <option value="Dairy">Dairy</option>
+                        <option value="Bakery">Bakery</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">Add to Pantry</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addPantryItemModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
