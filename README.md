@@ -1,311 +1,207 @@
-# Backend API - Family Meal Planner
+# 🍽️ Family Meal Planner
 
-This is the backend server that provides cross-device synchronization, user authentication, and persistent data storage for the Family Meal Planner app.
+[![GitHub](https://img.shields.io/badge/github-dewatson%2Fmeal--planner-181717?style=for-the-badge&logo=github)](https://github.com/dewatson/meal-planner)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+
+> A simple, offline-capable meal planning and grocery shopping tool designed for families. Plan your week's meals, auto-generate organized shopping lists, and build a recipe collection—all in one place.
+
+![Demo](https://via.placeholder.com/800x450/4a90d9/ffffff?text=Family+Meal+Planner+Dashboard)
+*Plan meals for the week with visual repetition warnings*
+
+---
+
+## ✨ Features
+
+### 📅 Weekly Calendar View
+- **Drag-and-drop meal planning** - Assign recipes to any day and meal time
+- **Smart navigation** - Jump between weeks with arrow buttons
+- **Repetition warnings** - Visual alerts when you're eating the same dish too often
+- **One-click removal** - Click any meal to quickly remove it
+
+### 📖 Recipe Database
+- **Manual recipe entry** - Add recipes with ingredients, instructions, and metadata
+- **Smart tagging** - Mark recipes as "Kid-Friendly" 👨‍👩‍👧‍👦 or "Quick Meal" ⚡
+- **Cuisine filtering** - Organize by Italian 🍝, Mexican 🌮, Asian 🥢, American 🇺🇸, and more
+- **Search functionality** - Find recipes instantly by name
+
+### 🛒 Smart Shopping List Generator
+- **Auto-generation** - Create shopping lists from your weekly meal plan with one click
+- **Store-section organization** - Ingredients automatically grouped:
+  - 🥬 Produce (vegetables, fruits, herbs)
+  - 🥩 Meat & Seafood
+  - 🥛 Dairy & Eggs
+  - 🍞 Bakery
+  - 🥫 Pantry (Grains, Canned goods, Spices & Condiments)
+  - ❄️ Frozen items
+- **Interactive checklist** - Check off items as you shop
+- **Quick cleanup** - Clear all checked items when done
+
+---
 
 ## 🚀 Quick Start
 
-### Prerequisites
-- Node.js 18+ installed ([Download](https://nodejs.org/))
-- npm (comes with Node.js)
+### Option 1: Live Demo (GitHub Pages)
+Visit the live app: **[dewatson.github.io/meal-planner](https://dewatson.github.io/meal-planner)**
 
-### Installation
-
+### Option 2: Local Setup
 ```bash
-# Navigate to backend folder
-cd backend
+# Clone the repository
+git clone https://github.com/dewatson/meal-planner.git
 
-# Install dependencies
-npm install
-
-# Copy environment file
-cp .env.example .env
-
-# Edit .env and set your JWT_SECRET (important for production!)
-
-# Start the server
-npm start
+# Open in your browser
+cd meal-planner
+open index.html  # macOS
+start index.html  # Windows
+xdg-open index.html  # Linux
 ```
 
-### Development Mode (with auto-reload)
-```bash
-npm run dev
-```
-
-The server will start on **http://localhost:3000**
+### Option 3: Self-Hosted (Home Server)
+See the [Deployment Guide](deployment-guide.md) for setting up on your own server with Nginx.
 
 ---
 
-## 📡 API Endpoints
+## 📖 How to Use
 
-All endpoints require authentication except `/api/health`. Include your JWT token in the Authorization header:
+### Adding Your First Recipe
+1. Click the **"Recipes"** tab
+2. Click **"+ Add Recipe"** button
+3. Fill in the form:
+   - **Name**: What you call this dish (e.g., "Mac and Cheese")
+   - **Cuisine Type**: Helps with organization and filtering
+   - **Prep Time**: In minutes (auto-marks as "Quick Meal" if < 30 min)
+   - **Kid-Friendly**: ✅ Check if your kids will eat it!
+   - **Ingredients**: Add each ingredient on a separate line:
+     ```
+     1 lb elbow macaroni
+     4 cups milk
+     3 tbsp butter
+     1/2 cup flour
+     3 cups shredded cheddar cheese
+     1 tsp salt
+     ```
+   - **Instructions**: Optional step-by-step cooking directions
 
-```
-Authorization: Bearer YOUR_TOKEN_HERE
-```
+### Planning Your Week
+1. Click the **"Calendar"** tab
+2. Navigate to your desired week using ← and → buttons
+3. Click **"+ Add Meal"** on any day
+4. Select:
+   - **Date** (defaults to today)
+   - **Recipe** from your collection
+   - **Serving size** (default is 4 servings for a family of 4)
 
-### Authentication
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/auth/register` | Create new user account |
-| POST | `/api/auth/login` | Login and get JWT token |
-| GET | `/api/auth/me` | Get current user info |
-
-**Register Example:**
-```bash
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username":"john","email":"john@example.com","password":"secure123"}'
-```
-
-**Login Example:**
-```bash
-curl -X POST http://localhost:3000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"john","password":"secure123"}'
-```
-
-### Recipes
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/recipes` | Get all recipes for current user |
-| POST | `/api/recipes` | Create new recipe |
-| PUT | `/api/recipes/:id` | Update existing recipe |
-| DELETE | `/api/recipes/:id` | Delete recipe |
-
-**Create Recipe Example:**
-```bash
-curl -X POST http://localhost:3000/api/recipes \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -d '{
-    "name": "Mac and Cheese",
-    "cuisine": "American",
-    "prepTime": 25,
-    "kidFriendly": true,
-    "quickMeal": true,
-    "ingredients": ["1 lb elbow macaroni", "4 cups milk", "3 cups cheddar"],
-    "instructions": "Cook pasta, make cheese sauce, combine."
-  }'
-```
-
-### Meals (Weekly Planning)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/meals` | Get meals (optionally filtered by date range) |
-| POST | `/api/meals` | Assign recipe to a day/time |
-| DELETE | `/api/meals/:id` | Remove meal assignment |
-
-**Query Parameters for GET:**
-- `start` - Start date (YYYY-MM-DD)
-- `end` - End date (YYYY-MM-DD)
-
-**Create Meal Example:**
-```bash
-curl -X POST http://localhost:3000/api/meals \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -d '{
-    "recipeId": 1,
-    "date": "2024-12-19",
-    "type": "dinner",
-    "servings": 4,
-    "notes": "Add extra cheese"
-  }'
-```
-
-### Pantry Items
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/pantry` | List all pantry items |
-| POST | `/api/pantry` | Add new item |
-| DELETE | `/api/pantry/:id` | Remove item |
+### Generating Your Shopping List
+1. Plan all meals for the week first
+2. Go to the **"Shopping List"** tab
+3. Click **"Generate from Meals"**
+4. Your list appears, organized by grocery store sections!
+5. Check off items as you shop at the store
+6. Use **"Clear Checked"** when done
 
 ---
 
-## 🗄️ Database Schema
+## 💾 Data Storage & Privacy
 
-The backend uses SQLite with the following tables:
+### Local-First Design
+All your data is stored **locally in your browser's localStorage**:
+- ✅ **No account required** - Everything stays on your device
+- ✅ **Works offline** - Once loaded, no internet needed
+- ✅ **Private by default** - Your recipes and plans never leave your browser
+- ✅ **Persistent storage** - Data survives browser restarts
 
-### Users
-```sql
-CREATE TABLE users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  username TEXT UNIQUE NOT NULL,
-  email TEXT UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
+### Storage Details
+| Data Type | Location | Persistence |
+|-----------|----------|-------------|
+| Recipes | `localStorage` | Permanent (until cleared) |
+| Meal Plans | `localStorage` | Permanent, organized by date |
+| Shopping Lists | In-memory | Session-only (regenerate as needed) |
 
-### Recipes
-```sql
-CREATE TABLE recipes (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER REFERENCES users(id),
-  name TEXT NOT NULL,
-  cuisine TEXT,
-  prep_time INTEGER,
-  kid_friendly BOOLEAN DEFAULT 0,
-  quick_meal BOOLEAN DEFAULT 0,
-  ingredients TEXT,  -- JSON array stored as text
-  instructions TEXT,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
+### Browser Compatibility
+- ✅ Chrome/Edge (Chromium-based)
+- ✅ Firefox
+- ✅ Safari
+- ✅ Mobile browsers (responsive design)
 
-### Meals
-```sql
-CREATE TABLE meals (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER REFERENCES users(id),
-  recipe_id INTEGER REFERENCES recipes(id),
-  meal_date DATE NOT NULL,
-  meal_type TEXT CHECK(meal_type IN ('breakfast', 'lunch', 'dinner')),
-  servings INTEGER DEFAULT 4,
-  notes TEXT
-);
-```
-
-### Pantry Items
-```sql
-CREATE TABLE pantry_items (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER REFERENCES users(id),
-  name TEXT NOT NULL,
-  category TEXT,
-  quantity REAL DEFAULT 1,
-  unit TEXT,
-  expires_at DATE
-);
-```
+> **Note**: Data is stored per-browser and per-device. Switching browsers or devices requires re-entry unless you use the future backend sync feature.
 
 ---
 
-## 🔐 Security Notes
+## 👨‍👩‍👧‍👦 Tips for Families with Young Kids
 
-### For Development (Local Testing)
-- The default JWT secret in `.env.example` is fine for local testing
-- CORS allows all origins by default
+### Recipe Tagging Strategy
+- Mark all **"Kid-Friendly"** recipes - these become your go-to meals for busy nights
+- Use **repetition warnings** to ensure nutritional variety
+- Keep a mix of **quick meals (<30 min)** for hectic days
 
-### For Production (Home Server or Cloud)
-1. **Change the JWT_SECRET** to a long, random string:
-   ```bash
-   openssl rand -base64 32
-   ```
-2. **Set CORS_ORIGINS** to only allow your actual domain(s)
-3. **Use HTTPS** - Never run in production with HTTP
-4. **Add rate limiting** if exposing to public internet
-5. **Backup the database file** (`meal-planner.db`) regularly
+### Weekly Planning Workflow
+1. **Sunday evening**: Plan next week's meals (5 minutes)
+2. **Before shopping trip**: Generate your shopping list
+3. **At the store**: Check off items as you go through each section
+4. **During the week**: Adjust meals if needed by removing and re-adding
 
----
-
-## 🌐 Deployment Options
-
-### Option 1: Home Server (Nginx + Node.js)
-
-See [`../deployment-guide.md`](../deployment-guide.md) for full setup instructions.
-
-Briefly:
-```bash
-# Install PM2 for process management
-npm install -g pm2
-
-# Start with PM2
-pm2 start server.js --name meal-planner-api
-pm2 startup
-pm2 save
-
-# Configure Nginx as reverse proxy (port 80 → 3000)
-```
-
-### Option 2: Cloud Hosting
-
-This backend can be deployed to:
-- **Heroku** (free tier available)
-- **Railway** (generous free tier)
-- **Render** (free tier for web services)
-- **DigitalOcean App Platform** ($5/month)
-
-Simply connect your GitHub repo and they'll auto-deploy!
+### Recipe Ideas for Young Kids (Ages 3-6)
+- 🧀 Pasta dishes with mild sauces
+- 🍗 Chicken nuggets or tenders (homemade is healthier!)
+- 🌮 Quesadillas with cheese and familiar veggies
+- 🧀 Mac and cheese variations
+- 🍕 Pizza night (homemade or store-bought base)
+- 🥢 Stir-fry with familiar vegetables hidden in sauce
 
 ---
 
-## 🧪 Testing the API
+## 🔧 Technical Details
 
-### Using cURL (Command Line)
-```bash
-# Register a test user
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username":"testuser","email":"test@example.com","password":"test123"}'
-
-# Save the token from response, then login
-TOKEN="YOUR_TOKEN_FROM_ABOVE"
-
-# Get recipes
-curl http://localhost:3000/api/recipes \
-  -H "Authorization: Bearer $TOKEN"
+### Architecture
+```
+┌─────────────────────────────────────┐
+│         Frontend Only              │
+│  ┌──────────┬──────────┬─────────┐ │
+│  │ HTML/CSS │ JavaScript│ Local   │ │
+│  │ (UI)     │ (Logic)  │ Storage │ │
+│  └──────────┴──────────┴─────────┘ │
+└─────────────────────────────────────┘
 ```
 
-### Using Postman / Insomnia
-1. Import the endpoints above
-2. Set Authorization header to `Bearer {your_token}`
-3. Test each endpoint interactively
+### File Structure
+```
+meal-planner/
+├── index.html              # Main application interface & styles
+├── app.js                  # All application logic (1000+ lines)
+├── README.md               # This file
+├── deployment-guide.md     # Hosting instructions
+└── backend-integration-plan.md  # Future sync roadmap
+```
+
+### Tech Stack
+- **Frontend**: Vanilla JavaScript (ES6+)
+- **Styling**: CSS3 with CSS Variables for theming
+- **Storage**: Web Storage API (localStorage)
+- **No dependencies** - Pure browser technologies
 
 ---
 
-## 📝 Frontend Integration
+## 🚧 Roadmap & Future Enhancements
 
-To connect your existing frontend (`index.html`, `app.js`) to this backend:
+### Phase 1: Backend Sync (In Progress)
+- [ ] Node.js/Express or Python/FastAPI backend
+- [ ] SQLite or PostgreSQL database
+- [ ] User authentication (JWT-based)
+- [ ] REST API for recipes, meals, shopping lists
+- [ ] Cross-device synchronization
 
-1. **Create an API service** (see [`../backend-integration-plan.md`](../backend-integration-plan.md))
-2. **Add login/register pages** for authentication
-3. **Replace localStorage calls** with API calls
-4. **Store JWT token** in localStorage after login
-5. **Include token** in all authenticated requests
+### Phase 2: Advanced Features
+- [ ] Import recipes from websites or PDF files
+- [ ] Export shopping list as PDF or text file
+- [ ] Pantry inventory tracking (avoid buying duplicates)
+- [ ] Nutrition information per meal
+- [ ] Meal cost estimation and budgeting
+- [ ] Share meals/shopping lists with family members
 
-Example integration snippet:
-```javascript
-// In your frontend app.js
-const api = {
-  async request(endpoint, options = {}) {
-    const token = localStorage.getItem('authToken');
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(token && { 'Authorization': `Bearer ${token}` })
-    };
-
-    const response = await fetch(`/api${endpoint}`, { ...options, headers });
-    
-    if (response.status === 401) {
-      localStorage.removeItem('authToken');
-      window.location.href = '/login.html';
-      throw new Error('Unauthorized');
-    }
-
-    return response.json();
-  },
-
-  async login(username, password) {
-    const data = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
-    });
-    
-    const result = await data.json();
-    localStorage.setItem('authToken', result.token);
-    return result;
-  }
-};
-
-// Usage:
-const recipes = await api.request('/recipes');
-```
+### Phase 3: AI & Smart Features
+- [ ] Recipe recommendations based on pantry contents
+- [ ] Auto-generate weekly plans from preferences
+- [ ] Nutrition balancing suggestions
+- [ ] Seasonal ingredient optimization
 
 ---
 
@@ -313,38 +209,71 @@ const recipes = await api.request('/recipes');
 
 | Issue | Solution |
 |-------|----------|
-| "Cannot find module" | Run `npm install` to install dependencies |
-| "Port already in use" | Change PORT in `.env` or kill process on port 3000 |
-| "JWT verification failed" | Ensure JWT_SECRET matches between server and client |
-| CORS errors in browser | Add your frontend origin to CORS_ORIGINS in `.env` |
-| Database locked error | Close any other programs using `meal-planner.db` |
-
----
-
-## 📚 Tech Stack
-
-- **Runtime**: Node.js 18+
-- **Framework**: Express.js
-- **Database**: SQLite (via better-sqlite3)
-- **Authentication**: JWT (jsonwebtoken)
-- **Password Hashing**: bcryptjs
-- **CORS**: cors middleware
-- **Environment**: dotenv
+| **"No data showing up after refresh"** | Check if localStorage is enabled in browser settings. Try clearing the page and re-entering a recipe. |
+| **"Shopping list not generating"** | Ensure you have at least one meal planned for the current week and that recipes have ingredients listed. |
+| **"Can't find my data after switching browsers"** | Data is stored per-browser. Switch back to the original browser or wait for backend sync feature. |
+| **"App looks broken on mobile"** | Clear browser cache (Ctrl+Shift+R) - responsive design should work on all screen sizes. |
 
 ---
 
 ## 🤝 Contributing
 
-See the main [README.md](../README.md) for contribution guidelines.
+This project welcomes contributions! Here's how you can help:
 
----
+1. **Fork the repository**
+2. **Create a feature branch**: `git checkout -b feature/AmazingFeature`
+3. **Commit your changes**: `git commit -m 'Add some AmazingFeature'`
+4. **Push to the branch**: `git push origin feature/AmazingFeature`
+5. **Open a Pull Request**
 
-## 🤖 AI-Assisted Development
-
-This backend prototype was developed with assistance from **Qwen3.5** running locally via LM Studio Bionic.
+### Development Guidelines
+- Keep code well-commented (especially in `app.js`)
+- Follow existing naming conventions
+- Test on multiple browsers before submitting
+- Update documentation if adding new features
 
 ---
 
 ## 📄 License
 
-MIT License - see [LICENSE](../README.md) for details.
+This project is licensed under the MIT License - see below for details:
+
+```
+MIT License
+
+Copyright (c) 2024 dewatson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+## 🤖 AI-Assisted Development
+
+This project was developed with assistance from **Qwen3.5** running locally via LM Studio Bionic. The backend prototype, documentation improvements, and deployment guides were created through collaborative AI-assisted development.
+
+## 🙏 Acknowledgments
+
+- Built with ❤️ for families who want to eat better together
+- Inspired by the daily challenge of "What's for dinner?"
+- Special thanks to all beta testers and early users
+
+---
+
+**Questions or feedback?** Feel free to open an issue on GitHub or check the code comments in `app.js` - it's well-documented for easy customization!
