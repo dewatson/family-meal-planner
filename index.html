@@ -354,12 +354,12 @@
                 <!-- Method 2: From File Upload -->
                 <div class="import-card" style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
                     <h3 style="margin-bottom: 15px; color: var(--secondary);">📁 From File</h3>
-                    <p style="color: #666; margin-bottom: 15px;">Upload a saved HTML file, PDF, or JSON recipe file.</p>
+                    <p style="color: #666; margin-bottom: 15px;">Upload a saved HTML file or JSON recipe file. (PDF support coming soon)</p>
                     <div class="file-drop-zone" id="fileDropZone" onclick="document.getElementById('fileInput').click()">
                         <p style="font-size: 2rem; margin-bottom: 10px;">📂</p>
                         <p><strong>Click to upload</strong> or drag and drop</p>
-                        <p style="color: #999; font-size: 0.9rem;">HTML, PDF, JSON files supported</p>
-                        <input type="file" id="fileInput" accept=".html,.htm,.json,.pdf" style="display: none;" onchange="handleFileUpload(this.files)">
+                        <p style="color: #999; font-size: 0.9rem;">HTML or JSON recipe files supported</p>
+                        <input type="file" id="fileInput" accept=".html,.htm,.json" style="display: none;" onchange="handleFileUpload(this.files)">
                     </div>
                     <div id="fileNameDisplay" style="margin-top: 10px; color: #666; font-size: 0.9rem;"></div>
                 </div>
@@ -698,13 +698,6 @@
             try {
                 showImportStatus('Processing file...');
                 
-                    // Determine file type
-                if (file.name.endsWith('.pdf')) {
-                    // PDF files - use OCR to extract text
-                    await handlePhotoUpload(files);
-                    return;
-                }
-                
                 const reader = new FileReader();
                 
                 reader.onload = async function(e) {
@@ -788,7 +781,8 @@
                 
             } catch (err) {
                 console.error('OCR error:', err);
-                alert('Error processing image: ' + err.message);
+                const errorMessage = err.message || 'Unknown error occurred';
+                alert('Error processing image: ' + errorMessage);
                 document.getElementById('ocrStatus').textContent = '✗ Error processing';
             }
         }

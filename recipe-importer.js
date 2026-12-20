@@ -441,6 +441,36 @@ class RecipeImporter {
     }
     
     /**
+     * Import recipe from PDF file using pdf.js
+     * @param {File} pdfFile - PDF file object from file input
+     * @returns {Object} Parsed recipe object
+     */
+    static async fromPDF(pdfFile) {
+        if (typeof pdfjsLib === 'undefined') {
+            throw new Error('pdf.js library not loaded');
+        }
+        
+        // Read the PDF file as an ArrayBuffer
+        const arrayBuffer = await pdfFile.arrayBuffer();
+        
+        // Load the PDF document
+        const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+        let fullText = [];
+        
+        // Extract text from each page
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            const pageText = textContent.items.map(item => item.str).join(' ');
+            fullText.push(pageText);
+        }
+        
+        // Combine all pages and parse as plain text
+        const combinedText = fullText.join('\n\n');
+        return this.parsePlainRecipeText(combinedText);
+    }
+    
+    /**
      * Validate recipe against schema
      */
     static validate(recipe) {
