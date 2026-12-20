@@ -164,7 +164,10 @@
         .btn-primary:hover { background: #3a7bc8; transform: translateY(-1px); }
         
         .btn-success { background: var(--secondary); color: white; }
+        .btn-success:hover { background: #45a863; transform: translateY(-1px); }
+        
         .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #c0392b; transform: translateY(-1px); }
         
         .btn-secondary { background: #6c757d; color: white; }
         
@@ -256,6 +259,7 @@
         <div class="tabs">
             <button class="tab-btn active" data-tab="calendar">📅 Calendar</button>
             <button class="tab-btn" data-tab="recipes">📖 Recipes</button>
+            <button class="tab-btn" data-tab="import">📥 Import Recipe</button>
             <button class="tab-btn" data-tab="pantry">🏠 Pantry</button>
             <button class="tab-btn" style="background: var(--primary); color: white;" data-tab="shopping">🛒 Shopping List</button>
         </div>
@@ -294,12 +298,14 @@
 
         <!-- Recipes Section -->
         <section class="section" id="recipes">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
                 <h2>Your Recipe Collection</h2>
-                <div style="display: flex; gap: 10px;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                     <button class="btn btn-secondary" onclick="loadSampleRecipes()">📦 Load Sample Recipes</button>
                     <button class="btn btn-success" onclick="showImportRecipeModal()">📥 Import Recipe</button>
                     <button class="btn btn-primary" onclick="showAddRecipeModal()">+ Add Recipe</button>
+                    <div style="width: 1px; background: #ddd; margin: 0 5px;"></div>
+                    <button class="btn btn-danger" onclick="resetAllData()" style="background: #dc3545;">⚠️ Reset All Data</button>
                 </div>
             </div>
             
@@ -327,6 +333,60 @@
 
             
             <div class="recipe-grid" id="recipeGrid"></div>
+        </section>
+
+        <!-- Import Recipe Section -->
+        <section class="section" id="import">
+            <h2 style="margin-bottom: 20px;">📥 Import Recipe</h2>
+            
+            <div class="import-methods" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                <!-- Method 1: From URL/Webpage -->
+                <div class="import-card" style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <h3 style="margin-bottom: 15px; color: var(--primary);">🌐 From Webpage</h3>
+                    <p style="color: #666; margin-bottom: 15px;">Paste a recipe URL or HTML content. We'll extract the ingredients and instructions automatically.</p>
+                    <input type="text" id="importUrl" placeholder="https://example.com/recipe-name" 
+                           style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; margin-bottom: 10px;">
+                    <textarea id="importHtml" placeholder="Or paste HTML content here..." 
+                              rows="4" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; margin-bottom: 10px; font-family: monospace;"></textarea>
+                    <button class="btn btn-primary" onclick="importFromWeb()">Import from Webpage</button>
+                </div>
+                
+                <!-- Method 2: From File Upload -->
+                <div class="import-card" style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <h3 style="margin-bottom: 15px; color: var(--secondary);">📁 From File</h3>
+                    <p style="color: #666; margin-bottom: 15px;">Upload a saved HTML file, PDF, or JSON recipe file.</p>
+                    <div class="file-drop-zone" id="fileDropZone" onclick="document.getElementById('fileInput').click()">
+                        <p style="font-size: 2rem; margin-bottom: 10px;">📂</p>
+                        <p><strong>Click to upload</strong> or drag and drop</p>
+                        <p style="color: #999; font-size: 0.9rem;">HTML, PDF, JSON files supported</p>
+                        <input type="file" id="fileInput" accept=".html,.htm,.json,.pdf" style="display: none;" onchange="handleFileUpload(this.files)">
+                    </div>
+                    <div id="fileNameDisplay" style="margin-top: 10px; color: #666; font-size: 0.9rem;"></div>
+                </div>
+                
+                <!-- Method 3: From Photo (OCR) -->
+                <div class="import-card" style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <h3 style="margin-bottom: 15px; color: var(--warning);">📸 From Photo (Beta)</h3>
+                    <p style="color: #666; margin-bottom: 15px;">Upload a photo of a recipe card or cookbook page. OCR will extract the text.</p>
+                    <div class="file-drop-zone" id="photoDropZone" onclick="document.getElementById('photoInput').click()">
+                        <p style="font-size: 2rem; margin-bottom: 10px;">📷</p>
+                        <p><strong>Click to upload photo</strong></p>
+                        <p style="color: #999; font-size: 0.9rem;">JPG, PNG files supported</p>
+                        <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this.files)">
+                    </div>
+                    <div id="ocrStatus" style="margin-top: 10px; color: #666; font-size: 0.9rem;"></div>
+                </div>
+            </div>
+            
+            <!-- Preview Imported Recipe -->
+            <div id="importPreview" style="display: none; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <h3 style="margin-bottom: 15px;">✅ Recipe Imported Successfully!</h3>
+                <div id="importedRecipePreview"></div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="saveImportedRecipe()">💾 Save to Recipes</button>
+                    <button class="btn btn-secondary" onclick="closeImportPreview()">Cancel</button>
+                </div>
+            </div>
         </section>
 
         <!-- Pantry Section -->
@@ -478,6 +538,67 @@
         </div>
     </div>
 
+    <!-- Edit Recipe Before Save Modal -->
+    <div class="modal-overlay" id="editRecipeModal">
+        <div class="modal" style="max-width: 700px;">
+            <h2>✏️ Review & Edit Recipe</h2>
+            <p style="color: #666; margin-bottom: 20px;">Please review the extracted information and make any corrections before saving.</p>
+            
+            <form onsubmit="confirmSaveRecipe(event)">
+                <div class="form-group">
+                    <label>Recipe Name *</label>
+                    <input type="text" id="editRecipeName" required placeholder="Enter recipe name">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label>Cuisine</label>
+                        <input type="text" id="editRecipeCuisine" placeholder="e.g., Italian, Mexican">
+                    </div>
+                    <div class="form-group">
+                        <label>Prep Time (min)</label>
+                        <input type="number" id="editRecipePrepTime" placeholder="Minutes">
+                    </div>
+                    <div class="form-group">
+                        <label>Servings</label>
+                        <input type="number" id="editRecipeServings" min="1" placeholder="Number">
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" id="editRecipeKidFriendly"> Kid-Friendly
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" id="editRecipeQuickMeal"> Quick Meal (<30 min)
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>Ingredients *</label>
+                    <textarea id="editRecipeIngredients" rows="6" placeholder="One ingredient per line..."></textarea>
+                    <p style="font-size: 0.85rem; color: #666;">Edit ingredients - one per line</p>
+                </div>
+                
+                <div class="form-group">
+                    <label>Instructions *</label>
+                    <textarea id="editRecipeInstructions" rows="6" placeholder="Step-by-step instructions..."></textarea>
+                    <p style="font-size: 0.85rem; color: #666;">Instructions will be auto-formatted into steps</p>
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes (optional)</label>
+                    <textarea id="editRecipeNotes" rows="2" placeholder="Tips, variations, etc."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-success">💾 Save Recipe</button>
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('editRecipeModal').classList.remove('active')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Add Pantry Item Modal -->
     <div class="modal-overlay" id="addPantryItemModal">
         <div class="modal">
@@ -509,6 +630,454 @@
         </div>
     </div>
 
+    <script src="recipe-importer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
     <script src="app.js"></script>
+    
+    <!-- Import Functionality -->
+    <script>
+        // Store for imported recipe before saving
+        let currentImportedRecipe = null;
+        
+        /**
+         * Import recipe from webpage URL or HTML content
+         */
+        async function importFromWeb() {
+            const urlInput = document.getElementById('importUrl').value.trim();
+            const htmlInput = document.getElementById('importHtml').value.trim();
+            
+            if (!urlInput && !htmlInput) {
+                alert('Please enter a URL or paste HTML content.');
+                return;
+            }
+            
+            try {
+                showImportStatus('Fetching recipe from webpage...');
+                
+                let htmlContent = htmlInput;
+                
+                // If it's a URL, fetch the content
+                if (urlInput && !htmlInput) {
+                    // Note: This will only work for same-origin or CORS-enabled sites
+                    // For production, you'd need a backend proxy
+                    try {
+                        const response = await fetch(urlInput);
+                        htmlContent = await response.text();
+                    } catch (err) {
+                        throw new Error('Could not fetch URL. This may be due to CORS restrictions. Please paste the HTML content directly instead.');
+                    }
+                }
+                
+                // Parse the HTML
+                const recipe = await RecipeImporter.fromHTML(htmlContent);
+                
+                // Validate
+                const validation = RecipeImporter.validate(recipe);
+                if (!validation.valid) {
+                    alert('Recipe extracted but has issues:\n' + validation.errors.join('\n'));
+                }
+                
+                currentImportedRecipe = recipe;
+                showEditBeforeSave(recipe);
+                
+            } catch (err) {
+                console.error('Import error:', err);
+                alert('Error importing recipe: ' + err.message);
+            }
+        }
+        
+        /**
+         * Handle file upload (HTML, PDF, or JSON)
+         */
+        async function handleFileUpload(files) {
+            if (!files || files.length === 0) return;
+            
+            const file = files[0];
+            document.getElementById('fileNameDisplay').textContent = 'Selected: ' + file.name;
+            
+            try {
+                showImportStatus('Processing file...');
+                
+                    // Determine file type
+                if (file.name.endsWith('.pdf')) {
+                    // PDF files - use OCR to extract text
+                    await handlePhotoUpload(files);
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = async function(e) {
+                    const content = e.target.result;
+                    let recipe;
+                    
+                    // Determine file type and parse accordingly
+                    if (file.name.endsWith('.json')) {
+                        // JSON recipe file
+                        try {
+                            recipe = JSON.parse(content);
+                            // Ensure instructions are in array format
+                            if (typeof recipe.instructions === 'string') {
+                                recipe.instructions = RecipeImporter.splitInstructionsIntoSteps(recipe.instructions);
+                            }
+                        } catch (err) {
+                            throw new Error('Invalid JSON file');
+                        }
+                    } else {
+                        // HTML file
+                        recipe = await RecipeImporter.fromHTML(content);
+                        
+                        // If name extraction failed, try to get it from filename
+                        if (!recipe.name || recipe.name === 'Untitled Recipe' || recipe.name.length < 3) {
+                            const fileName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ');
+                            recipe.name = fileName.charAt(0).toUpperCase() + fileName.slice(1);
+                            console.log('Used filename as recipe name:', recipe.name);
+                        }
+                    }
+                    
+                    // Validate
+                    const validation = RecipeImporter.validate(recipe);
+                    if (!validation.valid) {
+                        alert('Recipe extracted but has issues:\n' + validation.errors.join('\n'));
+                    }
+                    
+                    currentImportedRecipe = recipe;
+                    showEditBeforeSave(recipe);
+                };
+                
+                reader.onerror = () => {
+                    alert('Error reading file');
+                };
+                
+                reader.readAsText(file);
+                
+            } catch (err) {
+                console.error('Import error:', err);
+                alert('Error importing recipe: ' + err.message);
+            }
+        }
+        
+        /**
+         * Handle photo upload for OCR
+         */
+        async function handlePhotoUpload(files) {
+            if (!files || files.length === 0) return;
+            
+            const file = files[0];
+            document.getElementById('ocrStatus').textContent = 'Processing image...';
+            
+            try {
+                // Check if Tesseract is loaded
+                if (typeof Tesseract === 'undefined') {
+                    throw new Error('OCR library not loaded. Please check your internet connection.');
+                }
+                
+                document.getElementById('ocrStatus').textContent = 'Recognizing text (this may take a moment)...';
+                
+                const recipe = await RecipeImporter.fromImage(file);
+                
+                // Validate
+                const validation = RecipeImporter.validate(recipe);
+                if (!validation.valid) {
+                    alert('Recipe extracted but has issues:\n' + validation.errors.join('\n'));
+                }
+                
+                currentImportedRecipe = recipe;
+                document.getElementById('ocrStatus').textContent = '✓ OCR complete!';
+                showEditBeforeSave(recipe);
+                
+            } catch (err) {
+                console.error('OCR error:', err);
+                alert('Error processing image: ' + err.message);
+                document.getElementById('ocrStatus').textContent = '✗ Error processing';
+            }
+        }
+        
+        /**
+         * Show import status message
+         */
+        function showImportStatus(message) {
+            const statusDiv = document.createElement('div');
+            statusDiv.id = 'importStatus';
+            statusDiv.style.cssText = 'padding: 15px; background: #e3f2fd; border-radius: 6px; margin-bottom: 20px; color: #1976d2;';
+            statusDiv.textContent = message;
+            
+            const importSection = document.getElementById('import');
+            const preview = document.getElementById('importPreview');
+            if (preview && preview.previousElementSibling) {
+                preview.previousElementSibling.after(statusDiv);
+            } else {
+                importSection.insertBefore(statusDiv, importSection.firstChild);
+            }
+        }
+        
+        /**
+         * Show preview of imported recipe
+         */
+        function showImportPreview(recipe) {
+            const previewContainer = document.getElementById('importedRecipePreview');
+            const previewSection = document.getElementById('importPreview');
+            
+            // Remove any status message
+            const statusDiv = document.getElementById('importStatus');
+            if (statusDiv) statusDiv.remove();
+            
+            // Build preview HTML
+            let html = `
+                <div style="margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 10px;">${recipe.name}</h3>
+                    <p style="color: #666; margin-bottom: 15px;">
+                        ${recipe.cuisine || 'Unknown'} Cuisine • 
+                        Prep: ${recipe.prepTime ? recipe.prepTime + ' min' : 'N/A'} • 
+                        Servings: ${recipe.servings || 'Not specified'}
+                    </p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <h4 style="margin-bottom: 10px; color: var(--primary);">Ingredients</h4>
+                        <ul style="list-style: none; padding: 0; max-height: 200px; overflow-y: auto;">
+                            ${recipe.ingredients.map(ing => `<li style="padding: 5px 0; border-bottom: 1px solid #eee;">• ${ing}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 10px; color: var(--secondary);">Instructions</h4>
+                        <div style="max-height: 200px; overflow-y: auto;">
+                            ${Array.isArray(recipe.instructions) 
+                                ? recipe.instructions.map((step, i) => `<p style="margin-bottom: 8px;"><strong>Step ${i + 1}:</strong> ${step}</p>`).join('')
+                                : `<p>${recipe.instructions}</p>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            previewContainer.innerHTML = html;
+            previewSection.style.display = 'block';
+            
+            // Scroll to preview
+            previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        /**
+         * Save imported recipe to collection
+         */
+        function saveImportedRecipe() {
+            try {
+                if (!currentImportedRecipe) {
+                    alert('No recipe to save');
+                    return;
+                }
+                
+                console.log('Saving recipe:', currentImportedRecipe.name);
+                
+                // Add unique ID
+                currentImportedRecipe.id = Date.now().toString();
+                
+                // Ensure instructions is an array for consistency
+                if (typeof currentImportedRecipe.instructions === 'string') {
+                    currentImportedRecipe.instructions = [currentImportedRecipe.instructions];
+                }
+                
+                // Add to recipes array
+                recipes.push(currentImportedRecipe);
+                
+                console.log('Recipes count:', recipes.length);
+                
+                // Save to localStorage
+                localStorage.setItem('recipes', JSON.stringify(recipes));
+                console.log('Saved to localStorage');
+                
+                // Refresh recipe grid
+                renderRecipes();
+                updateStats();
+                
+                console.log('Recipe grid refreshed');
+                
+                // Hide preview and show success
+                document.getElementById('importPreview').style.display = 'none';
+                currentImportedRecipe = null;
+                
+                // Clear inputs
+                document.getElementById('importUrl').value = '';
+                document.getElementById('importHtml').value = '';
+                document.getElementById('fileNameDisplay').textContent = '';
+                document.getElementById('ocrStatus').textContent = '';
+                
+                alert('✓ Recipe saved successfully!');
+                
+            } catch (err) {
+                console.error('Error saving recipe:', err);
+                alert('Error saving recipe: ' + err.message + '\n\nCheck the browser console for details.');
+            }
+        }
+        
+        /**
+         * Close import preview
+         */
+        function closeImportPreview() {
+            document.getElementById('importPreview').style.display = 'none';
+            currentImportedRecipe = null;
+        }
+        
+        /**
+         * Show edit modal before saving recipe
+         */
+        function showEditBeforeSave(recipe) {
+            // Populate the form with extracted data
+            document.getElementById('editRecipeName').value = recipe.name || '';
+            document.getElementById('editRecipeCuisine').value = recipe.cuisine || '';
+            document.getElementById('editRecipePrepTime').value = recipe.prepTime || '';
+            document.getElementById('editRecipeServings').value = recipe.servings || '';
+            document.getElementById('editRecipeKidFriendly').checked = recipe.kidFriendly || false;
+            document.getElementById('editRecipeQuickMeal').checked = recipe.quickMeal || false;
+            
+            // Ingredients as newline-separated list
+            const ingredientsText = Array.isArray(recipe.ingredients) 
+                ? recipe.ingredients.join('\n') 
+                : (recipe.ingredients || '');
+            document.getElementById('editRecipeIngredients').value = ingredientsText;
+            
+            // Instructions - if array, join with newlines; otherwise use as-is
+            const instructionsText = Array.isArray(recipe.instructions)
+                ? recipe.instructions.join('\n\n')
+                : (recipe.instructions || '');
+            document.getElementById('editRecipeInstructions').value = instructionsText;
+            
+            document.getElementById('editRecipeNotes').value = recipe.notes || '';
+            
+            // Hide the old preview and show edit modal using classList
+            document.getElementById('importPreview').style.display = 'none';
+            document.getElementById('editRecipeModal').classList.add('active');
+        }
+        
+        /**
+         * Confirm and save recipe after editing
+         */
+        function confirmSaveRecipe(event) {
+            event.preventDefault();
+            
+            try {
+                // Build the final recipe object from form data
+                const finalRecipe = {
+                    id: Date.now().toString(),
+                    name: document.getElementById('editRecipeName').value.trim(),
+                    cuisine: document.getElementById('editRecipeCuisine').value.trim() || 'Unknown',
+                    prepTime: parseInt(document.getElementById('editRecipePrepTime').value) || null,
+                    servings: parseInt(document.getElementById('editRecipeServings').value) || 4,
+                    kidFriendly: document.getElementById('editRecipeKidFriendly').checked,
+                    quickMeal: document.getElementById('editRecipeQuickMeal').checked,
+                    ingredients: document.getElementById('editRecipeIngredients').value
+                        .split('\n')
+                        .map(line => line.trim())
+                        .filter(line => line.length > 0),
+                    instructions: document.getElementById('editRecipeInstructions').value,
+                    notes: document.getElementById('editRecipeNotes').value.trim() || ''
+                };
+                
+                // Validate required fields
+                if (!finalRecipe.name) {
+                    alert('Recipe name is required!');
+                    return;
+                }
+                
+                if (finalRecipe.ingredients.length === 0) {
+                    alert('At least one ingredient is required!');
+                    return;
+                }
+                
+                // Split instructions into steps using RecipeImporter
+                if (typeof finalRecipe.instructions === 'string' && finalRecipe.instructions.trim().length > 0) {
+                    finalRecipe.instructions = RecipeImporter.splitInstructionsIntoSteps(finalRecipe.instructions);
+                } else if (!finalRecipe.instructions || finalRecipe.instructions.length === 0) {
+                    alert('Instructions are required!');
+                    return;
+                }
+                
+                // Estimate difficulty
+                finalRecipe.difficulty = RecipeImporter.estimateDifficulty(
+                    finalRecipe.prepTime || 0,
+                    finalRecipe.ingredients.length
+                );
+                
+                console.log('Saving edited recipe:', finalRecipe.name);
+                
+                // Add to recipes array
+                recipes.push(finalRecipe);
+                
+                // Save to localStorage
+                localStorage.setItem('recipes', JSON.stringify(recipes));
+                
+                // Refresh UI
+                renderRecipes();
+                updateStats();
+                
+                // Close modal and show success
+                document.getElementById('editRecipeModal').classList.remove('active');
+                
+                // Clear import state
+                currentImportedRecipe = null;
+                document.getElementById('importUrl').value = '';
+                document.getElementById('importHtml').value = '';
+                document.getElementById('fileNameDisplay').textContent = '';
+                document.getElementById('ocrStatus').textContent = '';
+                
+                alert('✓ Recipe saved successfully!');
+                
+            } catch (err) {
+                console.error('Error saving recipe:', err);
+                alert('Error saving recipe: ' + err.message);
+            }
+        }
+        
+        // ============================================
+        // DRAG AND DROP HANDLERS
+        // ============================================
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            document.getElementById('fileDropZone').addEventListener(eventName, preventDefaults);
+            document.getElementById('photoDropZone').addEventListener(eventName, preventDefaults);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            document.getElementById('fileDropZone').addEventListener(eventName, highlight);
+            document.getElementById('photoDropZone').addEventListener(eventName, highlight);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            document.getElementById('fileDropZone').addEventListener(eventName, unhighlight);
+            document.getElementById('photoDropZone').addEventListener(eventName, unhighlight);
+        });
+        
+        function highlight(e) {
+            e.currentTarget.style.background = '#f0f7ff';
+            e.currentTarget.style.borderColor = 'var(--primary)';
+        }
+        
+        function unhighlight(e) {
+            e.currentTarget.style.background = '';
+            e.currentTarget.style.borderColor = '';
+        }
+        
+        document.getElementById('fileDropZone').addEventListener('drop', handleFileDrop);
+        document.getElementById('photoDropZone').addEventListener('drop', handlePhotoDrop);
+        
+        function handleFileDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFileUpload(files);
+        }
+        
+        function handlePhotoDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handlePhotoUpload(files);
+        }
+    </script>
 </body>
 </html>

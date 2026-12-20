@@ -412,20 +412,56 @@ function renderRecipes() {
         }
         if (recipe.cuisine) tagsHtml += `<span class="tag">${recipe.cuisine}</span>`;
         
+        // Format instructions - convert paragraph to steps if needed
+        const formattedInstructions = formatInstructionsForDisplay(recipe.instructions);
+        
         card.innerHTML = `
-            <h3>${escapeHtml(recipe.name)}</h3>
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                <h3 style="margin: 0;">${escapeHtml(recipe.name)}</h3>
+                <button onclick="deleteRecipe('${recipe.id}')" title="Delete recipe" 
+                        style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">🗑️ Delete</button>
+            </div>
             <div class="recipe-meta">
                 ${recipe.prepTime ? `<span>⏱️ ${recipe.prepTime} min</span>` : ''}
                 <span>🥄 ${recipe.ingredients.length} ingredients</span>
             </div>
-            <div style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">
-                ${escapeHtml(recipe.instructions || 'No instructions provided')}
+            <div style="font-size: 0.85rem; color: #666; margin-bottom: 10px; max-height: 80px; overflow: hidden; text-overflow: ellipsis;">
+                ${formattedInstructions}
             </div>
             <div class="recipe-tags">${tagsHtml}</div>
         `;
         
         grid.appendChild(card);
     });
+}
+
+/**
+ * Format instructions for display - converts paragraph format to numbered steps
+ */
+function formatInstructionsForDisplay(instructions) {
+    if (!instructions) return 'No instructions provided';
+    
+    // If already an array, render as numbered steps
+    if (Array.isArray(instructions)) {
+        return instructions.map((step, i) => 
+            `<div style="margin-bottom: 4px;"><strong>Step ${i + 1}:</strong> ${escapeHtml(step)}</div>`
+        ).join('');
+    }
+    
+    // If it's a string, try to split into steps
+    if (typeof instructions === 'string') {
+        // Check if RecipeImporter is available for smart splitting
+        if (typeof RecipeImporter !== 'undefined') {
+            const steps = RecipeImporter.splitInstructionsIntoSteps(instructions);
+            return steps.map((step, i) => 
+                `<div style="margin-bottom: 4px;"><strong>Step ${i + 1}:</strong> ${escapeHtml(step)}</div>`
+            ).join('');
+        }
+        // Fallback: just escape and display
+        return escapeHtml(instructions);
+    }
+    
+    return escapeHtml(String(instructions));
 }
 
 function filterRecipes() {
@@ -1000,4 +1036,110 @@ function isPantryItem(ingredientText) {
         lower.includes(item.name.toLowerCase()) || 
         item.name.toLowerCase().includes(lower.split(' ')[0]) // Check first word
     );
+}
+
+// ============================================
+// DELETE RECIPE FUNCTION
+// ============================================
+
+function deleteRecipe(recipeId) {
+    if (!recipeId) {
+        console.error('No recipe ID provided');
+        return;
+    }
+    
+    // Find the recipe to confirm deletion
+    const recipe = recipes.find(r => r.id === recipeId);
+    if (!recipe) {
+        console.error('Recipe not found:', recipeId);
+        alert('Recipe not found.');
+        return;
+    }
+    
+    // Confirm deletion with user
+    const confirmed = confirm(`Delete "${escapeHtml(recipe.name)}"?\n\nThis cannot be undone.`);
+    if (!confirmed) {
+        return; // User cancelled
+    }
+    
+    // Remove the recipe from the array
+    const initialLength = recipes.length;
+    recipes = recipes.filter(r => r.id !== recipeId);
+    
+    // Check if recipe was actually removed
+    if (recipes.length === initialLength) {
+        console.error('Failed to delete recipe');
+        alert('Failed to delete recipe.');
+        return;
+    }
+    
+    console.log(`Deleted recipe: ${recipe.name}`);
+    
+    // Save to localStorage
+    localStorage.setItem('recipes', JSON.stringify(recipes));
+    
+    // Refresh the recipe grid
+    renderRecipes();
+    updateStats();
+    
+    // Show success message (optional - using console instead of alert for better UX)
+    console.log(`✓ Recipe "${recipe.name}" deleted successfully`);
+}
+
+// ============================================
+// RESET ALL DATA FUNCTION
+// ============================================
+
+function resetAllData() {
+    // Show detailed confirmation
+    const recipeCount = recipes.length;
+    const mealCount = meals.length;
+    const pantryCount = pantryItems.length;
+    
+    const message = `⚠️ RESET ALL DATA?\n\n` +
+        `This will delete:\n` +
+        `• ${recipeCount} recipe(s)\n` +
+        `• ${mealCount} meal plan(s)\n` +
+        `• ${pantryCount - 3} custom pantry item(s)\n\n` +
+        `This CANNOT be undone!\n\n` +
+        `Type "RESET" to confirm, or cancel to abort.`;
+    
+    const user_input = prompt(message);
+    
+    // Verify user typed exactly "RESET"
+    if (user_input === 'RESET') {
+        try {
+            // Clear all localStorage
+            localStorage.clear();
+            
+            // Reset arrays to defaults
+            recipes = [];
+            meals = [];
+            pantryItems = [
+                { id: '1', name: 'Salt', category: 'Spices' },
+                { id: '2', name: 'Black Pepper', category: 'Spices' },
+                { id: '3', name: 'Olive Oil', category: 'Oils' }
+            ];
+            
+            // Re-save default pantry items
+            localStorage.setItem('pantryItems', JSON.stringify(pantryItems));
+            
+            console.log('✓ All data has been reset');
+            
+            // Refresh all displays
+            renderRecipes();
+            updateStats();
+            
+            // Show success message
+            alert('✓ All data has been reset!\n\nYou can now load sample recipes or start fresh.');
+            
+        } catch (err) {
+            console.error('Error resetting data:', err);
+            alert('Error resetting data: ' + err.message);
+        }
+    } else if (user_input !== null) {
+        // User typed something other than "RESET"
+        alert('You must type exactly "RESET" to confirm.');
+    }
+    // If user clicked cancel (null), do nothing
 }
